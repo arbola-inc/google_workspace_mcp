@@ -354,6 +354,7 @@ def test_main_skips_gcs_store_initialization_in_service_account_mode(monkeypatch
             client_secret=None,
             client_secrets_file=None,
             stateless_mode=False,
+            allowed_domains=[],
             is_oauth21_enabled=lambda: False,
         ),
     )

@@ -255,6 +255,19 @@ def validate_streamable_http_auth(transport: str) -> None:
         sys.exit(1)
 
 
+def validate_allowed_domains_transport(transport: str) -> None:
+    """Reject a domain allowlist the selected transport would not enforce."""
+    if transport == "streamable-http" or not get_oauth_config().allowed_domains:
+        return
+    print(
+        "Error: WORKSPACE_MCP_ALLOWED_DOMAINS is enforced only by the OAuth 2.1 "
+        "provider of the streamable-http transport; unset it or use "
+        "--transport streamable-http.",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+
 # Single source of truth: service name -> module path.
 # VALID_SERVICES is derived from this mapping.
 SERVICE_MODULES = {
@@ -734,6 +747,7 @@ def main():
         sys.exit(1)
 
     validate_streamable_http_auth(args.transport)
+    validate_allowed_domains_transport(args.transport)
     resolve_callback_port_for_transport(args.transport)
 
     # Set port and base URI once for reuse throughout the function

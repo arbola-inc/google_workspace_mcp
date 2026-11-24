@@ -903,6 +903,7 @@ def configure_server_for_http():
                     client_storage=client_storage,
                     jwt_signing_key=jwt_signing_key,
                     allowed_client_redirect_uris=allowed_client_redirect_uris,
+                    allowed_domains=config.allowed_domains,
                     **expiry_kwargs,
                     **get_oauth_proxy_consent_kwargs(),
                     **get_oauth_proxy_google_prompt_kwargs(),

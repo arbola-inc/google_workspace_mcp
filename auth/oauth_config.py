@@ -227,6 +227,23 @@ class OAuthConfig:
                 "WORKSPACE_MCP_STATELESS_MODE requires MCP_ENABLE_OAUTH21=true"
             )
 
+        # Optional Google Workspace domain allowlist for OAuth 2.1 sign-in,
+        # matched against the hosted domain (``hd``) Google reports for the
+        # user. Enforced only by the OAuth 2.1 proxy, so any other mode is
+        # rejected here rather than silently running without the check.
+        self.allowed_domains: List[str] = [
+            d.strip().lower()
+            for d in os.getenv("WORKSPACE_MCP_ALLOWED_DOMAINS", "").split(",")
+            if d.strip()
+        ]
+        if self.allowed_domains and (
+            not self.oauth21_enabled or self.external_oauth21_provider
+        ):
+            raise ValueError(
+                "WORKSPACE_MCP_ALLOWED_DOMAINS requires MCP_ENABLE_OAUTH21=true "
+                "and is not supported with EXTERNAL_OAUTH21_PROVIDER=true"
+            )
+
         # Service account (domain-wide delegation) configuration
         self.service_account_key_file = os.getenv("GOOGLE_SERVICE_ACCOUNT_KEY_FILE")
         self.service_account_key_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_KEY_JSON")
