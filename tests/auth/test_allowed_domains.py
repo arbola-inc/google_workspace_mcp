@@ -101,7 +101,6 @@ async def _provider_with_bearer(fake_google, allowed_domains, **provider_kwargs)
     "raw, expected",
     [
         (None, []),
-        ("", []),
         (" Example.COM , other.org,, ", ["example.com", "other.org"]),
     ],
 )
@@ -112,6 +111,14 @@ def test_config_parses_domain_list(monkeypatch, raw, expected):
     else:
         monkeypatch.setenv("WORKSPACE_MCP_ALLOWED_DOMAINS", raw)
     assert oauth_config.OAuthConfig().allowed_domains == expected
+
+
+@pytest.mark.parametrize("raw", ["", " ", ",", " , ,"])
+def test_config_rejects_set_but_empty_domain_list(monkeypatch, raw):
+    monkeypatch.setenv("MCP_ENABLE_OAUTH21", "true")
+    monkeypatch.setenv("WORKSPACE_MCP_ALLOWED_DOMAINS", raw)
+    with pytest.raises(ValueError, match="lists no domains"):
+        oauth_config.OAuthConfig()
 
 
 @pytest.mark.parametrize(

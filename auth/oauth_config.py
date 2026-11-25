@@ -231,11 +231,17 @@ class OAuthConfig:
         # matched against the hosted domain (``hd``) Google reports for the
         # user. Enforced only by the OAuth 2.1 proxy, so any other mode is
         # rejected here rather than silently running without the check.
+        raw_allowed_domains = os.getenv("WORKSPACE_MCP_ALLOWED_DOMAINS")
         self.allowed_domains: List[str] = [
             d.strip().lower()
-            for d in os.getenv("WORKSPACE_MCP_ALLOWED_DOMAINS", "").split(",")
+            for d in (raw_allowed_domains or "").split(",")
             if d.strip()
         ]
+        if raw_allowed_domains is not None and not self.allowed_domains:
+            raise ValueError(
+                "WORKSPACE_MCP_ALLOWED_DOMAINS is set but lists no domains; "
+                "unset it to allow any domain"
+            )
         if self.allowed_domains and (
             not self.oauth21_enabled or self.external_oauth21_provider
         ):
